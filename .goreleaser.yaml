@@ -53,7 +53,7 @@ dockers:
     goarch: amd64
     dockerfile: Dockerfile.goreleaser
     image_templates:
-      - "ghcr.io/tesum/moynalog:{{ .Version }}-amd64"
+      - "ghcr.io/tesum/moynalog:{{ .Tag }}-amd64"
       - "ghcr.io/tesum/moynalog:latest-amd64"
     use: buildx
     build_flag_templates:
@@ -63,17 +63,17 @@ dockers:
     goarch: arm64
     dockerfile: Dockerfile.goreleaser
     image_templates:
-      - "ghcr.io/tesum/moynalog:{{ .Version }}-arm64"
+      - "ghcr.io/tesum/moynalog:{{ .Tag }}-arm64"
       - "ghcr.io/tesum/moynalog:latest-arm64"
     use: buildx
     build_flag_templates:
       - "--platform=linux/arm64"
 
 docker_manifests:
-  - name_template: "ghcr.io/tesum/moynalog:{{ .Version }}"
+  - name_template: "ghcr.io/tesum/moynalog:{{ .Tag }}"
     image_templates:
-      - "ghcr.io/tesum/moynalog:{{ .Version }}-amd64"
-      - "ghcr.io/tesum/moynalog:{{ .Version }}-arm64"
+      - "ghcr.io/tesum/moynalog:{{ .Tag }}-amd64"
+      - "ghcr.io/tesum/moynalog:{{ .Tag }}-arm64"
   - name_template: "ghcr.io/tesum/moynalog:latest"
     image_templates:
       - "ghcr.io/tesum/moynalog:latest-amd64"
