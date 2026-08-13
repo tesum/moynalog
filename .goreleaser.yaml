@@ -1,0 +1,85 @@
+version: 2
+
+project_name: moynalog
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: moynalog-server
+    main: ./cmd/moynalog-server
+    binary: moynalog-server
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ignore:
+      - goos: windows
+        goarch: arm64
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+archives:
+  - id: default
+    ids:
+      - moynalog-server
+    formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+
+checksum:
+  name_template: 'checksums.txt'
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'
+      - '^ci:'
+
+dockers:
+  - id: amd64
+    goos: linux
+    goarch: amd64
+    dockerfile: Dockerfile.goreleaser
+    image_templates:
+      - "ghcr.io/tesum/moynalog:{{ .Version }}-amd64"
+      - "ghcr.io/tesum/moynalog:latest-amd64"
+    use: buildx
+    build_flag_templates:
+      - "--platform=linux/amd64"
+  - id: arm64
+    goos: linux
+    goarch: arm64
+    dockerfile: Dockerfile.goreleaser
+    image_templates:
+      - "ghcr.io/tesum/moynalog:{{ .Version }}-arm64"
+      - "ghcr.io/tesum/moynalog:latest-arm64"
+    use: buildx
+    build_flag_templates:
+      - "--platform=linux/arm64"
+
+docker_manifests:
+  - name_template: "ghcr.io/tesum/moynalog:{{ .Version }}"
+    image_templates:
+      - "ghcr.io/tesum/moynalog:{{ .Version }}-amd64"
+      - "ghcr.io/tesum/moynalog:{{ .Version }}-arm64"
+  - name_template: "ghcr.io/tesum/moynalog:latest"
+    image_templates:
+      - "ghcr.io/tesum/moynalog:latest-amd64"
+      - "ghcr.io/tesum/moynalog:latest-arm64"
+
+release:
+  github:
+    owner: tesum
+    name: moynalog
